@@ -272,7 +272,8 @@ is supported; other SPAs and routers are not.
 
 - **No `data-rc-token`.** Register `refreshToken` through the stub queue before the loader tag. The
   loader is its only caller and never adopts a token rendered into HTML. Reject with
-  `{status: 401}` or `{status: 403}` to fail closed: the embed is removed.
+  `{status: 403}` to fail closed (the embed is removed), or `{status: 401}` when your user's own
+  login has expired: the chat then shows a "Session expired" notice whose button reloads your page.
 - **Refresh endpoint** (yours): same-origin `POST` under your normal authentication **and** your
   normal authorization of the account and tenant route. Take the tenant from the authorized server
   context or route, never a body param. CSRF-protected, `Cache-Control: no-store`, answers

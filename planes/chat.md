@@ -137,7 +137,9 @@ builds its own tag from the chat token minter and the loader path/revision const
 - **No `data-rc-token`.** The host queues `ReplyPen('boot', {refreshToken})` on the standard stub
   **before** the loader tag. `refreshToken: () => Promise<string>` calls the host's own authenticated
   endpoint; the loader is its only caller and never adopts a token rendered into HTML. A rejection
-  carrying `{status: 401|403}` fails closed: the embed is removed.
+  carrying `{status: 403}` fails closed: the embed is removed. `{status: 401}` (the host's own login is
+  gone) ends the session: the hook is not called again and the panel shows a "Session expired" notice
+  whose button reloads the host page.
 - **Refresh endpoint (host-owned):** same-origin `POST` behind the host's normal authentication **and**
   its normal authorization of the account + tenant route (tenant from the authorized server
   context/route, never a body param), CSRF-protected, `Cache-Control: no-store`. Answers
