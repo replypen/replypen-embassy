@@ -6,10 +6,10 @@ row.
 | Repo | Role | Status | Runtime token | Vendored fixtures |
 |---|---|---|---|---|
 | `replypen` | **host** — the other side of every plane | live | — | private conformance fixtures |
-| `replypen-embassy-ruby` | Ruby Embassy (Rails/Rack), gem `replypen-embassy` | v0.17.0 (hub 9aa0bfc, consumed from git main); action/analysis/chat/API parity + typed diagnostics | `ruby` (in-process eval) | `spec/fixtures/contract/` |
-| `replypen-embassy-go` | Go Embassy, module `github.com/replypen/replypen-embassy-go` | live, 0.8.0 (hub 9aa0bfc) | `go` (yaegi) | `internal/contract/testdata/` |
+| `replypen-embassy-ruby` | Ruby Embassy (Rails/Rack), gem `replypen-embassy` | v0.18.0 (hub 03fa669, consumed from git main); action/analysis/chat/API parity + typed diagnostics | `ruby` (in-process eval) | `spec/fixtures/contract/` |
+| `replypen-embassy-go` | Go Embassy, module `github.com/replypen/replypen-embassy-go` | live, 0.9.0 (hub 03fa669) | `go` (yaegi) | `internal/contract/testdata/` |
 | PHP | Laravel/Symfony Embassy | planned | `php` | — |
-| `replypen-embassy-python` | Python Embassy (Litestar/FastAPI/Django), package `replypen_embassy`, `github.com/replypen/replypen-embassy-python` | live, 0.7.0 (hub 9aa0bfc) | `python` (via registered runner, decision 12) | `tests/contract/testdata/` |
+| `replypen-embassy-python` | Python Embassy (Litestar/FastAPI/Django), package `replypen_embassy`, `github.com/replypen/replypen-embassy-python` | live, 0.8.0 (hub 03fa669) | `python` (via registered runner, decision 12) | `tests/contract/testdata/` |
 | Node | Express/Nest Embassy | planned | `node` | — |
 
 ## Per-plane coverage
