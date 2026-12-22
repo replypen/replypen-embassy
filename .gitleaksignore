@@ -1,0 +1,2 @@
+# Published contract test vector, signed with the dummy key "contract-chat-secret".
+03fa669fe77891b21b6501ebe981bde80a0c9607:fixtures/chat/jwt_vector_credit_packs.json:jwt:1
