@@ -357,6 +357,13 @@ bundle.
 - **Self-fix:** Rename or drop the offending entries; pass only the user-scoped token and its API base.
 - **Escalate with:** The error line and the credential key names (never values).
 
+## CHAT_CREDIT_PACKS_INVALID
+
+- **Meaning:** The minter refused a `credit_packs_eur` claim: not 1 to 6 distinct whole-euro integers from 1 to 1000.
+- **Who fixes:** you.
+- **Self-fix:** Pass amounts like `[10, 50, 100]`, or leave the claim out for a user who may not buy.
+- **Escalate with:** The error line and the list you passed.
+
 ## CHAT_DISABLED
 
 - **Meaning:** Embedded chat is disabled for the project.

@@ -36,7 +36,8 @@ over the **exact transmitted segments** — never a re-encode.
   "tenant": "acme",
   "locale": "nl",
   "color_scheme": "light",
-  "credentials": {"ACME_AGENT_TOKEN": "<user-scoped token>", "ACME_API_BASE": "https://api.acme.example"}
+  "credentials": {"ACME_AGENT_TOKEN": "<user-scoped token>", "ACME_API_BASE": "https://api.acme.example"},
+  "credit_packs_eur": [10, 50, 100]
 }
 ```
 
@@ -88,6 +89,14 @@ over the **exact transmitted segments** — never a re-encode.
   claim, but the host keeps the copy sealed at open. Mint the credential with a lifetime that covers
   a normal conversation; once it expires the agent tells the user to start a new conversation, which
   mints fresh credentials.
+- **`credit_packs_eur`** authorizes **this principal** to buy extra AI credit for the current month on
+  behalf of the token's tenant, in exactly these whole-euro amounts
+  ([decision 31](../decisions.md#31-credit_packs_eur-who-may-buy-extra-ai-credit)). It is a permission,
+  not a hint: mint it only for a person who may commit the organisation to pay, and never for a staff
+  member impersonating them. 1 to 6 distinct integers from 1 to 1000, in display order; an empty list is
+  the same as absent, so it is omitted. The host shows the offer only in a power-posture embed of a
+  tenant with a monthly AI limit, asks for an explicit agreement, and records who agreed to what. An
+  unusable list (host check) means no offer; it never breaks the chat.
 - **Optional claims are OMITTED, never nulled.** A present-but-empty `tenant` reads as "no tenant",
   and an explicit `null` would be indistinguishable while making the wire noisier.
 

@@ -91,6 +91,8 @@ implementation's status in [`languages.md`](languages.md), never copy it.
   bytes exact; blank secret refused; `credentials` omitted when empty, refused at mint on a bad key,
   an `RC_` key, a 9th entry or more than 8 KiB;
   origin canonicalization (lowercase host, default port dropped, path/query/fragment refused).
+- `jwt_vector_credit_packs.json` → exact `token`; `credit_packs_eur` omitted when empty, refused at mint
+  (`CHAT_CREDIT_PACKS_INVALID`) on a non-integer, a value outside 1..1000, a duplicate or a 7th entry.
 - `widget_tag.html` byte-exact; optional attributes only when set; values HTML-escaped.
 
 ## API plane

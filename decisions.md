@@ -537,6 +537,20 @@ typing: it lands only in an empty composer (typed text and restored drafts win),
 conversation and blocks an automatic resume still loading. No loader revision bump and no SDK change:
 an older cached loader ignores an unknown command, and nothing rides the wire.
 
+## 31. `credit_packs_eur`: who may buy extra AI credit
+
+A tenant that spent its monthly AI limit should be able to pay for more without leaving the chat. The
+host knows the limit, but only the customer's app knows which of its admins may commit the organisation
+to a payment, and which amounts it wants to sell. So one optional **signed claim** carries both: present
+= this principal may buy, its value = the amounts. A `data-rc-*` attribute was rejected: anyone can edit
+the page. A host-side setting was rejected: it cannot tell one admin from another.
+
+Whole euros because the amount is what the person agrees to pay; what it is worth in AI usage is
+private to the host and never on this wire. Minters refuse a bad list with `CHAT_CREDIT_PACKS_INVALID`;
+the host ignores one instead of refusing the session, since a sales setting must not take the chat down.
+A host that predates the claim ignores it. Golden:
+[`fixtures/chat/jwt_vector_credit_packs.json`](fixtures/chat/jwt_vector_credit_packs.json).
+
 ## Fixture reconciliation notes
 
 The pre-hub goldens existed in two divergent copies. Resolved as follows:

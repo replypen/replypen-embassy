@@ -81,6 +81,7 @@ Mint an HS256 JWT with the chat signing secret. The payload is:
 | `principal` | required when the project declares principal kinds; all identity fields come from the authenticated backend |
 | `tenant` | required for a tenant-enabled project; omitted for a project with no tenants |
 | `locale`, `color_scheme` | optional presentation hints; grant no access |
+| `credit_packs_eur` | optional, e.g. `[10, 50, 100]`: lets **this** user buy extra AI credit for the month in these whole-euro amounts; mint it only for someone who may commit the organisation to pay |
 | `credentials` | optional env name → string map handed to the agent's runs; see below |
 
 Use [`../../fixtures/chat/jwt_vector_replypen.json`](../../fixtures/chat/jwt_vector_replypen.json) to prove byte-exact

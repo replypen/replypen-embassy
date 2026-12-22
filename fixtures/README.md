@@ -70,6 +70,7 @@ analysis/
 chat/
   jwt_vector_replypen.json              secret + claims + iat → the exact token string (aud replypen:chat:)
   jwt_vector_credentials_replypen.json  the same with a `credentials` claim (keys sorted)
+  jwt_vector_credit_packs.json          the same with a `credit_packs_eur` claim
   jwt_vector.json                       legacy aud rootcause:chat: twin (verify golden)
   jwt_vector_credentials.json           legacy aud twin of the credentials vector
   widget_tag.html                       the loader <script> tag, ?v=5
