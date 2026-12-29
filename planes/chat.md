@@ -74,7 +74,7 @@ over the **exact transmitted segments** — never a re-encode.
   value can only mispaint chrome. `locale` is BCP-47-ish (`nl-BE` → `nl`); `color_scheme` is
   `light|dark`, anything else means auto.
 - **`credentials`** is an optional flat object of env-var name → string value that the host hands to
-  every run of the session as plain workspace env. Its purpose is a **user-scoped** token for the
+  the run a request starts, as plain workspace env. Its purpose is a **user-scoped** token for the
   customer's own API, minted by the customer backend for exactly the chatting principal, so the
   agent can act as that user and nothing more. Rules, checked at mint and again by the host:
   - keys match `^[A-Z][A-Z0-9_]{0,63}$` and never start with `RC_` (host-reserved);
@@ -83,12 +83,13 @@ over the **exact transmitted segments** — never a re-encode.
 
   Any violation refuses the session open with `400 CREDENTIALS_INVALID`; a key that equals one of
   the project's own env var names refuses it with `400 CREDENTIALS_CONFLICT` (a token never shadows
-  operator config). The host **seals** the claim on the session at open and injects it on every turn,
+  operator config). The host **seals** the claim for the one run the request starts, injects it
   after the project env and before its own `RC_*` values. It is never logged, never in prompt text.
-- **`credentials` are not refreshed on re-mint.** A rotated token resuming a session carries the
-  claim, but the host keeps the copy sealed at open. Mint the credential with a lifetime that covers
-  a normal conversation; once it expires the agent tells the user to start a new conversation, which
-  mints fresh credentials.
+- **`credentials` are per run, never per conversation** ([decision 32](../decisions.md#32-credentials-are-per-run-on-every-plane)).
+  Each message or card decision uses the copy on its own token, and the host deletes it when the run ends, so a
+  conversation of any age keeps working and a revocation counts from the next turn. Mint the credential to live
+  at least as long as the embed token **plus 30 minutes** (the longest run). A token without the claim starts a
+  run without credentials. One `jti` does not span a conversation: never key a per-conversation limit on it.
 - **`credit_packs_eur`** authorizes **this principal** to buy extra AI credit for the current month on
   behalf of the token's tenant, in exactly these whole-euro amounts
   ([decision 31](../decisions.md#31-credit_packs_eur-who-may-buy-extra-ai-credit)). It is a permission,

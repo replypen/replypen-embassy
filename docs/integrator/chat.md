@@ -103,7 +103,7 @@ token, err := chat.MintEmbedToken(chatSecret, chat.Claims{
 	Kind:       "acme_user",
 	Origin:     origin,
 	Credentials: map[string]string{
-		"ACME_AGENT_TOKEN": mintAgentToken(user, 2*time.Hour), // your own scoped, short-lived token
+		"ACME_AGENT_TOKEN": mintAgentToken(user, 150*time.Minute), // your own scoped token: chat token lifetime + 30 min
 		"ACME_API_BASE":    "https://api.acme.example",
 	},
 })
@@ -114,9 +114,9 @@ token, err := chat.MintEmbedToken(chatSecret, chat.Claims{
 - Keys are `^[A-Z][A-Z0-9_]{0,63}$`, never `RC_*`, at most 8 entries and 8 KiB; values are strings without NUL.
   The minter refuses a violation with `CHAT_CREDENTIALS_INVALID`; the host with `CREDENTIALS_INVALID`.
 - A key that equals one of your project's env var names is refused with `CREDENTIALS_CONFLICT`.
-- Credentials are fixed when a conversation opens; a rotated token does **not** refresh them. When
-  your token expires the agent tells the user to start a new conversation, which mints a fresh one.
-  Size its lifetime for one conversation.
+- Every message uses the credentials on its own chat token, so old conversations keep working and a
+  revoked user loses access from the next message. Give the credential the chat token's lifetime plus
+  30 minutes (the longest run).
 
 ## Mint per render and rotate
 

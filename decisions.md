@@ -351,14 +351,12 @@ no signing vector applies. The current value is pinned by [decision 23](#23-load
 An embed chat agent that should *act as the chatting user* inside the customer's product needs a
 credential only the customer can issue. The chat token is already the one signed, backend-minted,
 per-user artifact, so it carries an optional `credentials` object (env name → string) that the host
-seals on the session and injects as plain workspace env on every turn. The customer mints a
+injects as plain workspace env. The customer mints a
 **user-scoped** token for it, so exfiltration by the agent buys nothing the user could not already do
 — that is what makes plain env acceptable instead of a host-side broker.
 
 Rejected: a per-turn credential fetch from the Embassy (a new signed round trip and a new failure mode
-per turn) and refresh on token re-mint (the session would change identity mid-conversation, and
-resume would have to reseal). The price is a hard lifetime: an expired credential means "start a new
-conversation", documented rather than engineered around.
+per turn). Lifetime: [decision 32](#32-credentials-are-per-run-on-every-plane).
 
 Validation is identical at mint and verify (uppercase env-name keys, no `RC_` prefix, ≤ 8 entries,
 ≤ 8 KiB, string values), so an integrator sees a mint-time error instead of a
@@ -512,14 +510,8 @@ The trigger gets an optional `credentials` object, the chat claim reused exactly
 rules, same error codes (`CREDENTIALS_INVALID`, `CREDENTIALS_CONFLICT`) — so one validator and one
 integrator mental model serve both entry points. It rides inside the HMAC-signed body: no new key.
 
-**Per run, not per session.** A chat session is one live conversation with one opening token, so
-[decision 20](#20-the-chat-token-may-carry-per-session-credentials-for-the-customers-own-api) seals
-the claim at open. An analysis session can span days of follow-up triggers (ticket replies, answers),
-each a fresh signed request the customer backend builds anyway; sealing turn 1's token on the session
-would hand later runs an expired or stale credential, and a long-lived one would widen exposure for
-nothing. So the host seals each trigger's credentials for that run alone, injects them as env, and
-deletes them when the run ends; a follow-up carries its own. An answers-spawned rerun has no trigger
-of its own and so runs without credentials.
+Lifetime: one run, [decision 32](#32-credentials-are-per-run-on-every-plane). An answers-spawned rerun has no
+trigger of its own and so runs without credentials.
 
 `credentials` without a `principal` is refused: the token is minted for exactly the asserted user, and
 a tenant-level analysis has no user to mint for. Values may not contain NUL (an env value cannot carry
@@ -550,6 +542,23 @@ private to the host and never on this wire. Minters refuse a bad list with `CHAT
 the host ignores one instead of refusing the session, since a sales setting must not take the chat down.
 A host that predates the claim ignores it. Golden:
 [`fixtures/chat/jwt_vector_credit_packs.json`](fixtures/chat/jwt_vector_credit_packs.json).
+
+## 32. `credentials` are per run, on every plane
+
+A conversation is durable data; a credential is the authority of the person making *this* request. The host
+therefore seals the claim for the one run a request starts and deletes it when that run ends, on chat exactly
+as on the analysis trigger. The embed token already travels with every chat request and is re-minted by the
+loader, so this costs no round trip.
+
+Keeping the copy from session open was rejected after living with it: conversations died with their first
+credential, which pushed integrators to mint week-long ones, a revoked or re-authenticated user kept the old
+rights, and a user credential sat sealed for as long as the transcript. Refreshing that copy on each request
+was rejected too: it keeps a second store, races between tabs, and lends the last visitor's credential to a
+run nobody is present for. Neither changes identity: the host matches principal, tenant and origin of every
+token to the session.
+
+Consequences for a minter: a credential outlives its chat token by the longest run (30 minutes), and a `jti`
+names one mint, never a conversation. The wire is unchanged.
 
 ## Fixture reconciliation notes
 
